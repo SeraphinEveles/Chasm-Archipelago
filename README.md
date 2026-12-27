@@ -96,10 +96,11 @@ Chasm folder to your report.
 
 ## Trackers
 
-- **PopTracker:** put `chasm-poptracker.zip` from the releases page in the `packs` folder of
-  [PopTracker](https://poptracker.github.io), load it, click "AP" at the top and connect with your slot name. It tracks items,
-  villagers and bosses. There is no map, because the map is different in every seed. PopTracker offers new versions of the
-  pack when you load it.
+- **PopTracker:** download `chasm-poptracker.zip` from the newest tracker release on the
+  [releases page](https://github.com/SeraphinEveles/Chasm-Archipelago/releases) and put it in the `packs` folder of
+  [PopTracker](https://poptracker.github.io). Load it, click "AP" at the top and connect with your slot name. It is only an item
+  tracker: it shows items, villagers and defeated bosses. There is no map, because the map is different in every seed.
+  PopTracker offers new versions of the pack when you load it.
 - **Universal Tracker** works, and doesn't need your yaml. Checks that only hold filler are gray.
 
 ## Build
