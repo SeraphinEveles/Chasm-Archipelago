@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+dist/
+*.apworld
+*.exe
+*.dll

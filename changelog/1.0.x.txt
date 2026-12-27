@@ -1,0 +1,18 @@
+Chasm - Archipelago world
+Changelog for 1.0.x
+
+1.0.0
+- First release.
+- 112 checks: chests, gem chests, journals, upgrade pedestals, bosses, rescues, arena wins and Duncan's gift.
+- Boss Chests (on by default): 5 more checks. Those bosses always leave the chest that normally needs a fight without damage.
+- Bestiary Checks: 71 more checks. 13 of them only ever hold filler.
+- Quest Checks: 11 more checks, with the 5 unique rewards in the item pool.
+- Arena Checks: choose how many of the four arena wins count.
+- Eleven villagers are items. They move to town when you receive them, not when you rescue them.
+- Enemy drops: vanilla, by area or full chaos, with a drop rate setting.
+- Multipliers for XP, gold, potion time and movement speed, MP regeneration and blessing duration.
+- Respawn in Town (on by default): dying takes you back to town instead of loading your save.
+- Skip Intro, Reveal Map, Instant Text, No Hard Landing and Enemy Health Bars.
+- Traps (poison, web, weakness, warp, curse) and DeathLink.
+- F7 warps to town at any time.
+- Item tracker for PopTracker, and support for Universal Tracker without a yaml.

@@ -1,0 +1,12 @@
+{
+  "versions": [
+    {
+      "package_version": "1.0.0",
+      "download_url": "https://github.com/SeraphinEveles/Chasm-Archipelago/releases/download/v1.0.0/chasm-poptracker.zip",
+      "sha256": "57ce1a0037eac4c229c635d5117702cd6816c2357270960d49640b9ad531efce",
+      "changelog": [
+        "First release: items, villagers and bosses, tracked automatically."
+      ]
+    }
+  ]
+}

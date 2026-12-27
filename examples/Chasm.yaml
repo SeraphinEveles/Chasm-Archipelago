@@ -1,0 +1,359 @@
+﻿# Q. What is this file?
+# A. This file contains options which allow you to configure your multiworld experience while allowing
+#    others to play how they want as well.
+#
+# Q. How do I use it?
+# A. The options in this file are weighted. This means the higher number you assign to a value, the
+#    more chances you have for that option to be chosen. For example, an option like this:
+#
+#    map_shuffle:
+#      on: 5
+#      off: 15
+#
+#    Means you have 5 chances for map shuffle to occur, and 15 chances for map shuffle to be turned
+#    off.
+#
+# Q. I've never seen a file like this before. What characters am I allowed to use?
+# A. This is a .yaml file. You are allowed to use most characters.
+#    To test if your yaml is valid or not, you can use this website:
+#        http://www.yamllint.com/
+#    You can also verify that your Archipelago options are valid at this site:
+#        https://archipelago.gg/check
+
+# Your name in-game, limited to 16 characters.
+#     {player} will be replaced with the player's slot number.
+#     {PLAYER} will be replaced with the player's slot number, if that slot number is greater than 1.
+#     {number} will be replaced with the counter value of the name.
+#     {NUMBER} will be replaced with the counter value of the name, if the counter value is greater than 1.
+name: Player{number}
+
+# Used to describe your yaml. Useful if you have multiple files.
+description: Default Chasm Template
+
+game: Chasm
+requires:
+  version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
+  game:
+    Chasm: 1.0.0 # Version of the world required for this yaml to work as expected.
+
+Chasm:
+  ################
+  # Game Options #
+  ################
+  progression_balancing:
+    # A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+    # 
+    # A lower setting means more getting stuck. A higher setting means less getting stuck.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 99
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-99: 0 # random value between 0 and 99
+    disabled: 0 # equivalent to 0
+    normal: 50 # equivalent to 50
+    extreme: 0 # equivalent to 99
+
+  accessibility:
+    # Set rules for reachability of your items/locations.
+    # 
+    # **Full:** ensure everything can be reached and acquired.
+    # 
+    # **Minimal:** ensure what is needed to reach your goal can be acquired.
+    full: 50
+    minimal: 0
+
+  ##########
+  # Checks #
+  ##########
+  boss_chests:
+    # On or off. Wendigo, Bone Worm, Titan, King Trell and Shaman normally only leave a chest when you beat them without
+    # taking damage. When on, they always leave it. The 5 chests become checks that can hold progression, and what they hold
+    # (Wendigo's Claw, Bone Worm Armor, Titan's Hammer, Trell's Sword and Shaman's Ax) goes into the item pool.
+    # 
+    # When off, the chests work as in the normal game and are not checks.
+    'false': 0
+    'true': 50
+
+  arena_checks:
+    # How many of the four arena wins in the Keep are checks. 0 turns them all off, 2 keeps the first two.
+    # 
+    # The fights are hard, so logic expects wins 1 and 2 once you can reach the Temple, and wins 3 and 4 once you can reach
+    # Magma. A win that is not a check gives its normal prize, except that win 4 gives an Elixir instead of the Diving Gear,
+    # which is always in the item pool.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 4
+    4: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-4: 0 # random value between 0 and 4
+
+  quest_checks:
+    # On or off. When on, finishing a villager's quest is a check. This adds 11 checks: Dom, Narina, Ethel, Wynn, Duncan,
+    # Rupert, Ash, Jinx, Kade, Grant and J.Q.
+    # 
+    # **These checks can hold progression.** The unique rewards (Lion Ring, Mana Ring, Hunting Sword, Secret Detector and
+    # Magic Charm) go into the item pool. Some quests take a while: Ethel wants the 3 Flour Bags hidden in breakable crates,
+    # Kade wants 4 Venison, Grant wants 3 Platinum Ingots, Ash wants all 8 recipes and J.Q. wants everyone back in town.
+    'false': 50
+    'true': 0
+
+  bestiary_checks:
+    # On or off. When on, unlocking an enemy's bestiary entry is a check. This adds 71 checks, one for each regular enemy.
+    # 13 of them are rare or not on every map, so those only ever hold filler. An enemy your map doesn't have counts right away.
+    # 
+    # **The other 58 can hold progression**, so you may have to hunt certain enemies to finish. The extra items added to
+    # the pool are filler and traps.
+    'false': 50
+    'true': 0
+
+  bestiary_kills:
+    # How many of an enemy you have to defeat to unlock its bestiary entry, when Bestiary Checks is on. The normal game picks
+    # a number between 4 and 14 for each enemy. Enemies come back when you leave a room and return.
+    # 
+    # These checks can hold progression, so a high number can mean more grinding for an item you need.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 15
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-15: 0 # random value between 1 and 15
+
+  #######################
+  # Enemies and Rewards #
+  #######################
+  enemy_drops:
+    # What enemies drop when defeated. Bosses, gold and loose gems are never changed, and drops are never checks.
+    # 
+    # **Vanilla:** the normal drops.
+    # 
+    # **By Area:** drops are shuffled between the enemies of the same area. Every item keeps its own rarity.
+    # 
+    # **Full Chaos:** every regular enemy gets two random drops from almost all gear, food, potions, scrolls, ingots and
+    # gems, including enemies that normally drop nothing. Late game gear can show up in the Mines.
+    vanilla: 50
+    by_area: 0
+    full_chaos: 0
+
+  drop_rate:
+    # How often enemies drop items, in percent. 100 is normal, 300 is about three times as often. It works with every
+    # Enemy Drops setting. Gold is not affected.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 100
+    # Maximum value is 1000
+    100: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-100-1000: 0 # random value between 100 and 1000
+
+  xp_multiplier:
+    # How much experience defeated enemies give, in percent. 100 is normal, 200 is double. The game's own bonuses, such as
+    # the experience shrine, still apply on top.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 50
+    # Maximum value is 500
+    100: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-50-500: 0 # random value between 50 and 500
+
+  gold_multiplier:
+    # How much gold you get from coins and money bags you pick up, in percent. 100 is normal, 200 is double. Selling, gambling
+    # and gold sent as an item are not changed.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 50
+    # Maximum value is 500
+    100: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-50-500: 0 # random value between 50 and 500
+
+  ################################
+  # Magic, Potions and Blessings #
+  ################################
+  mp_regen:
+    # How much MP comes back by itself, in MP per minute. 0 is the normal game, where it doesn't. For comparison, the
+    # Sacrificial Pendant gives about 10 per minute, and it still adds its own on top.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 120
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-120: 0 # random value between 0 and 120
+
+  potion_duration:
+    # How long the timed potions that Ash sells last, in percent. 100 is normal, 200 is twice as long. The normal times are:
+    # 
+    # Strength 30 seconds, Time 20 seconds, Sight 60 seconds, Speed 60 seconds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 100
+    # Maximum value is 1000
+    100: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-100-1000: 0 # random value between 100 and 1000
+
+  blessing_duration:
+    # How long the Fortune, Experience and Protection Blessing items last, in seconds. The game's own shrines give 120.
+    # 
+    # Blessings of the same kind add up: getting a second one adds its time to what is left of the first.
+    # Shrines themselves are not changed.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 30
+    # Maximum value is 600
+    120: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-30-600: 0 # random value between 30 and 600
+
+  ###################
+  # Quality of Life #
+  ###################
+  respawn_in_town:
+    # On or off. When on, dying takes you back to town with full HP and MP, and you keep everything you did since your last
+    # save. When off, dying ends in a game over and you load your save, like in the normal game.
+    # 
+    # You still have to save at a campfire before you quit. Mortal games always end in a game over.
+    'false': 0
+    'true': 50
+
+  movement_speed:
+    # How fast you run and move in the air, in percent. 100 is normal. The Speed Potion makes you 30% faster on top of this.
+    # Logic never expects extra speed.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 100
+    # Maximum value is 200
+    100: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-100-200: 0 # random value between 100 and 200
+
+  enemy_health_bars:
+    # On or off. When on, enemies always show their health bar, like they do when you wear the White Mask.
+    'false': 50
+    'true': 0
+
+  skip_intro:
+    # On or off. When on, a new game starts in town with the Shortsword, like the game's own Skip Intro setting. There are no
+    # checks in the intro.
+    'false': 50
+    'true': 0
+
+  reveal_map:
+    # On or off. When on, the map shows every room of an area as soon as you have entered that area. Rooms you haven't been to
+    # are gray, with campfires in dark red and portals in dark orange. Secret areas stay hidden.
+    'false': 50
+    'true': 0
+
+  instant_text:
+    # On or off. When on, dialogue shows up all at once instead of letter by letter.
+    'false': 50
+    'true': 0
+
+  no_hard_landing:
+    # On or off. When on, you keep moving after a long fall instead of stopping to recover, as if you always wore the
+    # Feather Wristlet.
+    'false': 50
+    'true': 0
+
+  ########################
+  # Traps and Death Link #
+  ########################
+  trap_percentage:
+    # How many of the filler items are replaced by traps, in percent. Only filler is replaced, never gear or upgrades.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  trap_types:
+    # Which traps can appear when Trap Percentage is above 0.
+    # 
+    # **Poison Trap:** poisons you for up to about a third of your health.
+    # 
+    # **Web Trap:** tangles you in a web. Mash the buttons to get out.
+    # 
+    # **Weakness Trap:** lowers your strength for a minute.
+    # 
+    # **Warp Trap:** sends you back to town.
+    # 
+    # **Curse Trap:** you can't heal for a minute. A campfire, fountain, healing shrine or Antidote lifts it.
+    ['Web Trap', 'Warp Trap', 'Curse Trap', 'Weakness Trap', 'Poison Trap']
+
+  death_link:
+    # When you die, everyone who enabled death link dies. Of course, the reverse is true too.
+    'false': 50
+    'true': 0
+
+  ###########################
+  # Item & Location Options #
+  ###########################
+  local_items:
+    # Forces these items to be in their native world.
+    []
+
+  non_local_items:
+    # Forces these items to be outside their native world.
+    []
+
+  start_inventory:
+    # Start with the specified amount of these items. Example: {Bomb: 1, Arrow: 3}
+    {}
+
+  start_inventory_from_pool:
+    # Start with the specified amount of these items and don't place them in the world. Example: {Bomb: 1, Arrow: 3}
+    # 
+    # The game decides what the replacement items will be.
+    {}
+
+  start_hints:
+    # Start with these item's locations prefilled into the ``!hint`` command.
+    []
+
+  start_location_hints:
+    # Start with these locations and their item prefilled into the ``!hint`` command.
+    []
+
+  exclude_locations:
+    # Prevent these locations from having an important item.
+    []
+
+  priority_locations:
+    # Prevent these locations from having an unimportant item.
+    []
+
+  item_links:
+    # Share part of your item pool with other players.
+    []
+
+  plando_items:
+    # Generic items plando.
+    []
