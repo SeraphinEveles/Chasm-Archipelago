@@ -4,15 +4,15 @@ An [Archipelago](https://archipelago.gg) multiworld implementation for **Chasm**
 connects the game to a multiworld, and an item tracker for PopTracker. The mod changes the game in memory while it runs, so the
 game's own files are never edited. Starting Chasm from Steam still gives you the normal game.
 
-**Version 1.0.0.** Please report any problems as issues.
-Tested with Archipelago 0.6.8 and version 1.113 of the game from Steam. A seed has been played from start to finish. Some of
-the newer options have had little time in the real game so far, such as quest checks, respawning in town and the revealed map.
+**Version 1.1.0.** Please report any problems as issues.
+Tested with Archipelago 0.6.8 and version 1.113 of the game from Steam. Two seeds have been played from start to finish. What is
+new in this version has had little time in the real game so far: Gear Quality, the quest hints and the Bird Hat check.
 
 ## What is randomized
 
-**Checks** (117 with the default options, up to 199)
+**Checks** (118 with the default options, up to 200)
 
-- **112 always:** chests, gem chests, journals, upgrade pedestals, bosses and minibosses, rescued townsfolk, the four arena
+- **113 always:** chests, gem chests, journals, upgrade pedestals, the Bird Hat, bosses and minibosses, rescued townsfolk, the four arena
   wins and Duncan's gift. The number of arena wins can be lowered.
 - **Boss chests** (5, on by default): the chests that bosses normally only leave after a fight without damage.
 - **Bestiary** (71, optional): unlocking the entry of each regular enemy.
@@ -41,6 +41,7 @@ The map is one of 300 that the logic was checked against, picked by the seed.
 | `bestiary_kills` | Kills needed for an entry, 1 to 15 | 1 |
 | `enemy_drops` | Vanilla, by area or full chaos | Vanilla |
 | `drop_rate` | How often enemies drop items, 100 to 1000 percent | 100 |
+| `gear_quality` | How often gear is blue or yellow, with bonus stats: normal, often, always or always yellow | Normal |
 | `xp_multiplier` | Experience, 50 to 500 percent | 100 |
 | `gold_multiplier` | Gold you pick up, 50 to 500 percent | 100 |
 | `mp_regen` | MP that comes back per minute, 0 to 120 | 0 |

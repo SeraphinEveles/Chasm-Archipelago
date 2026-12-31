@@ -31,6 +31,10 @@ namespace ChasmAP
             // everything else
             One(h, typeof(StatusEffectManager), "AddBuff", "StrengthBefore", null);
             One(h, typeof(Player), "GetAttemptedHorizontalSpeed", null, "SpeedAfter");
+            One(h, typeof(Conversation), "Finish", null, "TalkAfter");
+            One(h, typeof(Player), "RareDropRoll", null, "RollAfter");
+            One(h, typeof(Item), "MakeRare", "RareBefore", null);
+            One(h, typeof(Player), "UpdateMovement", null, "FallAfter");
             One(h, typeof(Chasm.Menus.MenuManager), "ShowDied", "DiedBefore", null);
             One(h, typeof(Enemy), "Draw", null, "EnemyDrawn", typeof(Microsoft.Xna.Framework.Graphics.SpriteBatch));
             One(h, typeof(Enemy), "TryDrop", null, "DropAfter");
@@ -65,7 +69,7 @@ namespace ChasmAP
             One(h, typeof(BossRoom), "BossKilled", "BossKilledBefore", null, typeof(Boss));
             One(h, typeof(StatusEffectManager), "Add", "BuffBefore", null, typeof(StatusEffectType), typeof(int));
             One(h, typeof(Player), "Kill", null, "Died");
-            Log.Write(failed == 0 ? "All 45 patches applied" : failed + " patch(es) FAILED");
+            Log.Write(failed == 0 ? "All 49 patches applied" : failed + " patch(es) FAILED");
         }
 
         static void One(Harmony h, Type t, string name, string pre, string post, params Type[] sig)
@@ -128,18 +132,19 @@ namespace ChasmAP
             {
                 if (!__instance.Active || ___item == null || string.IsNullOrEmpty(saveKey)) return;
                 if (___item.Type == ItemType.PowerUp || ___item.Type == ItemType.Key || ___item.Type == ItemType.Spell) key = "upgrade:" + ___item.ID;
+                else if (saveKey == "familiardropped" && ApGame.Withhold("floor:birdhat")) key = "floor:birdhat"; // brown or blue, one check
                 else key = "item:" + GlobalShare.World.CurrentRoom.Id + ":" + ___item.ID;
             });
             __state = key;
             // The save key of an upgrade is the ability itself, so it must not be set here.
-            if (key != null && ApGame.Withhold(key)) { ApGame.Suppress(___item.ID); ___saveKey = null; }
+            if (key != null && ApGame.Withhold(key)) { ApGame.Suppress(___item.ID); if (!key.StartsWith("floor:")) ___saveKey = null; }
         }
 
         // only the picture changes, the pickup itself stays what it was
         static void PedestalAfter(Item item, bool droppedByPlayer, string saveStateKey, ref bitkid.common.Graphics.AtlasTexture ___texture, ref Microsoft.Xna.Framework.Rectangle ___sourceRect)
         {
             if (droppedByPlayer || item == null || string.IsNullOrEmpty(saveStateKey)) return;
-            if (item.Type != ItemType.PowerUp && item.Type != ItemType.Key && item.Type != ItemType.Spell) return;
+            if (item.Type != ItemType.PowerUp && item.Type != ItemType.Key && item.Type != ItemType.Spell && saveStateKey != "familiardropped") return;
             Item look = null;
             Safe("pedestal", () => look = ApGame.OnPedestal(item));
             if (look == null) return;
@@ -201,7 +206,7 @@ namespace ChasmAP
             return false;
         }
 
-        static bool ShownBefore(string message) { return message != ApGame.Silent; }
+        static bool ShownBefore(string message) { return message != ApGame.Silent && !ApGame.BlockMessage(message); }
         static bool MessageBefore(string message) { return !ApGame.BlockMessage(message); }
 
         // quest flag -> who, and the unique reward that is in the item pool instead
@@ -288,6 +293,14 @@ namespace ChasmAP
         static bool StrengthBefore(StatusEffectManager __instance, int duration, int str, int inte, int con, int lck) { bool go = true; Safe("strength", () => go = ApGame.RefreshBuff(__instance, duration, str, inte, con, lck)); return go; }
 
         static void SpeedAfter(Player __instance, ref float __result) { float v = __result; if (v == 0f) return; Safe("speed", () => v = ApGame.Speed(__instance, v)); __result = v; }
+        // Falling -> Falling is the one case where the game has just set the speed itself
+        static void FallAfter(Player __instance, MovementState __result)
+        {
+            if (__result != MovementState.Falling || __instance.Movement != MovementState.Falling) return;
+            float v = __instance.Velocity.X;
+            Safe("fall speed", () => v = ApGame.FallSpeed(__instance, v));
+            __instance.Velocity.X = v;
+        }
         static bool DiedBefore() { bool back = false; Safe("respawn", () => back = ApGame.Respawn()); return !back; }
 
         // the same bar as the White Mask's
@@ -301,6 +314,19 @@ namespace ChasmAP
                 spriteBatch.Draw(bitkid.common.Utility.WhitePixel, new Microsoft.Xna.Framework.Rectangle(x, y, ApGame.BarWidth(__instance.HP, ___MaxHP), 1), ColorPalette.UIRed2 * 0.8f);
             });
         }
+
+        static void TalkAfter(NPC npc) { Safe("quest hint", () => ApGame.QuestHint(npc)); }
+        static bool rolling;
+        static void RollAfter(Player __instance, ref bool __result)
+        {
+            int q = ApGame.GearQuality;
+            if (__result || rolling || q < 2) return;
+            if (q > 2) { __result = true; return; }
+            rolling = true;
+            try { for (int i = 0; i < 2 && !__result; i++) __result = __instance.RareDropRoll(); }
+            finally { rolling = false; }
+        }
+        static void RareBefore(ref ItemRarity rarity) { if (rarity == ItemRarity.Unique && ApGame.GearQuality == 4) rarity = ItemRarity.Legendary; }
 
         static bool dropping;
         static void DropAfter(Enemy __instance, DamageInfo info, EnemySpawnData data, bool rare, MethodBase __originalMethod, ref bool __result)
@@ -454,13 +480,13 @@ namespace ChasmAP
             return null;
         }
 
-        public static void Say(string text)
+        public static void Say(string text, bool repeat = true)
         {
             // The game's font only has the basic letters, and other players' names and items can hold anything.
             text = new string(text.Select(c => c >= ' ' && c <= '~' ? c : '?').ToArray());
             if (text.Length > 64) text = text.Substring(0, 61) + "...";
             var w = GlobalShare.World;
-            if (w != null && w.MessageDisplay != null) w.MessageDisplay.AddStatusMessage(text);
+            if (w != null && w.MessageDisplay != null) w.MessageDisplay.AddStatusMessage(text, repeat, Microsoft.Xna.Framework.Color.White);
         }
     }
 
@@ -559,10 +585,10 @@ namespace ChasmAP
             if (s == null || s.Mode != GameMode.Normal) return;
             if (s.Variables.ContainsKey(Mark + key)) { Log.Write("again " + key); return; }
             string type = key.Substring(0, key.IndexOf(':'));
-            bool known = Tables.Known.ContainsKey(key) || type == "boss" || type == "rescue" || type == "upgrade" || type == "arena" || type == "gift" || type == "quest" || type == "bestiary";
+            bool known = Tables.Known.ContainsKey(key) || type == "boss" || type == "rescue" || type == "upgrade" || type == "arena" || type == "gift" || type == "floor" || type == "quest" || type == "bestiary";
             if (label == null && !Tables.Known.TryGetValue(key, out label))
             {
-                if (type == "upgrade") { var it = Database.GetItem(key.Substring(8)); label = it == null ? key.Substring(8) : it.Name; }
+                if (type == "floor") label = "Bird Hat"; else if (type == "upgrade") { var it = Database.GetItem(key.Substring(8)); label = it == null ? key.Substring(8) : it.Name; }
                 else label = key;
             }
             if (type == "item") { Log.Write("  floor item " + key); return; }

@@ -4,17 +4,12 @@ from typing import TextIO
 from BaseClasses import CollectionState, Item, ItemClassification, Location, LocationProgressType, Region, Tutorial
 from worlds.AutoWorld import WebWorld, World
 
-from .data import BESTIARY, BESTIARY_SPECIAL, BOSS_CHESTS, BOSS_ITEMS, CHAOS_DROPS, ENEMIES, GOAL, ITEMS, LOCATIONS, MAP_SEEDS, QUEST_REWARDS, QUESTS
+from .data import BESTIARY, BESTIARY_SPECIAL, BOSS_CHESTS, BOSS_ITEMS, CHAOS_DROPS, ENEMIES, FLOOR, FLOOR_ITEMS, GOAL, ITEMS, LOCATIONS, MAP_SEEDS, QUEST_REWARDS, QUESTS
 from .options import ChasmOptions, option_groups
 
 GAME = "Chasm"
-# Raised when the mod and the world stop understanding each other.
-PROTOCOL = 2
-# Only seeds that use these need a mod that knows them.
-PROTOCOL_BOSS_CHESTS = 4
-PROTOCOL_ARENA = 5
-PROTOCOL_QUESTS = 6
-PROTOCOL_BESTIARY_SPECIAL = 7
+# Raised when a seed needs a mod that knows something new. 8: the Bird Hat is a check.
+PROTOCOL = 8
 QUEST_NEEDS = {name for _, sets, _ in QUESTS.values() for items in sets for name in items}
 
 VILLAGERS = {"Narina", "Dom", "Ethel", "Princess", "Kade", "Grant", "Duncan", "Ash", "Jinx", "Rupert", "Wynn"}
@@ -71,6 +66,10 @@ def make_rule(sets: list[list[str]], player: int):
     return rule
 
 
+# Items a quest asks for that only enemies give.
+QUEST_DROPS = ("food_venison", "ing_Platinum")
+
+
 class ChasmWorld(World):
     """
     Chasm is an action-adventure platformer by Bit Kid. Explore the mine under the town of Karthas,
@@ -83,7 +82,7 @@ class ChasmWorld(World):
     topology_present = False
 
     item_name_to_id = {name: data[0] for name, data in ITEMS.items()}
-    location_name_to_id = {name: data[0] for name, data in (LOCATIONS | BESTIARY | BOSS_CHESTS | QUESTS | BESTIARY_SPECIAL).items()}
+    location_name_to_id = {name: data[0] for name, data in (LOCATIONS | BESTIARY | BOSS_CHESTS | QUESTS | BESTIARY_SPECIAL | FLOOR).items()}
     item_name_groups = {
         "Upgrades": {name for name, data in ITEMS.items() if data[1] == "P"} - VILLAGERS - {"Time Potion Recipe"},
         "Villagers": VILLAGERS,
@@ -102,8 +101,12 @@ class ChasmWorld(World):
         "Boss Chests": set(BOSS_CHESTS),
         "Quests": set(QUESTS),
     }
+    for _name, _data in FLOOR.items():
+        location_name_groups[_data[1]].add(_name)
 
     map_seed: int
+    # False only for older seeds in Universal Tracker
+    floor_items: bool = True
     # enemy class -> [uncommon item, rate, rare item, rate], empty when drops are vanilla
     drops: dict[str, list]
 
@@ -116,6 +119,7 @@ class ChasmWorld(World):
 
     def use_slot_data(self, seed: dict) -> None:
         self.map_seed = seed["map_seed"]
+        self.floor_items = seed["protocol"] >= 8
         self.drops = dict(seed.get("drops") or {})
         self.options.bestiary_checks.value = int(seed.get("bestiary_kills", 0) > 0)
         self.options.boss_chests.value = int(seed.get("boss_chests", False))
@@ -130,7 +134,7 @@ class ChasmWorld(World):
         self.map_seed = self.random.choice(MAP_SEEDS)
         self.drops = self.roll_drops()
         if self.options.quest_checks:
-            for name in ("food_venison", "ing_Platinum"):
+            for name in QUEST_DROPS:
                 self.keep_farmable(name)
 
     def roll_drops(self) -> dict[str, list]:
@@ -177,7 +181,11 @@ class ChasmWorld(World):
         if not self.drops or self.drop_sources(item):
             return
         areas = {data[1] for data in ENEMIES.values() if any(drop and drop[0] == item for drop in data[2:])}
-        enemy = self.random.choice([name for name in FARMABLE if ENEMIES[name][1] in areas])
+        # Never an enemy that already has the other quest item, or that one would be lost.
+        enemy = self.random.choice([
+            name for name in FARMABLE
+            if ENEMIES[name][1] in areas and not set(QUEST_DROPS) & set(self.drops.get(name, ()))
+        ])
         entry = self.drops.setdefault(enemy, ["None", 0, "None", 0])
         for other in self.drops.values():  # what it had goes to an enemy that had the item, if there is one
             if other is not entry and item in (other[0], other[2]):
@@ -212,7 +220,7 @@ class ChasmWorld(World):
                     location.access_rule = make_rule(sets, self.player)
                 region.locations.append(location)
 
-        extra = {}
+        extra = dict(FLOOR) if self.floor_items else {}
         if self.options.bestiary_checks:
             extra |= {name: data[:3] for name, data in (BESTIARY | BESTIARY_SPECIAL).items()}
         if self.options.boss_chests:
@@ -244,6 +252,8 @@ class ChasmWorld(World):
 
     def create_items(self) -> None:
         pool = [self.create_item(name) for name, data in ITEMS.items() for _ in range(data[2])]
+        if self.floor_items:
+            pool += [self.create_item(name) for name in FLOOR_ITEMS]
         if self.options.boss_chests:
             pool += [self.create_item(name) for name in BOSS_ITEMS]
         if self.options.quest_checks:
@@ -262,16 +272,14 @@ class ChasmWorld(World):
 
     def fill_slot_data(self) -> dict:
         return {
-            "protocol": (PROTOCOL_BESTIARY_SPECIAL if self.options.bestiary_checks else
-                         PROTOCOL_QUESTS if self.options.quest_checks else
-                         PROTOCOL_ARENA if self.options.arena_checks < 4 else
-                         PROTOCOL_BOSS_CHESTS if self.options.boss_chests else PROTOCOL),
+            "protocol": PROTOCOL,
             "map_seed": self.map_seed,
             "death_link": bool(self.options.death_link),
             "villagers": True,
             "xp_percent": self.options.xp_multiplier.value,
             "mp_regen": self.options.mp_regen.value,
             "drop_percent": self.options.drop_rate.value,
+            "gear_quality": self.options.gear_quality.value,
             "gold_percent": self.options.gold_multiplier.value,
             "potion_percent": self.options.potion_duration.value,
             "respawn_in_town": bool(self.options.respawn_in_town),

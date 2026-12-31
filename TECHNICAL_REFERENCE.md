@@ -56,13 +56,15 @@ Harmony and then calls the game's normal entry point. Nothing is written to the 
 | `WorldSaveState.SetVarible`, `GetValue`, `GetVarible`, `GetBoolValue`, `GetBoolVarible` | Notice bosses, rescues and quests, and keep "rescued" apart from "in town" |
 | `RoomInstance.Activate` | Upgrades lying in a room depend on their check, not on whether you own them. Also wakes you in town |
 | `TreasureChest.Activated`, `SpawnTreasure`; `GemChest.Activated`, `SpawnTreasure`; `Journal.Activated` | Checks, and holding up what they held |
-| `Pickup.Initialize`, `PlayerPickup`; `TempleGem.Update` | Upgrade pedestals and the Shadow Gem |
-| `Player.AddItem`, `Conversation.Finish` | Keep a villager's normal reward back, and notice finished quests |
+| `Pickup.Initialize`, `PlayerPickup`; `TempleGem.Update` | Upgrade pedestals, the Bird Hat and the Shadow Gem |
+| `Player.AddItem`, `Conversation.Finish` | Keep a villager's normal reward back, notice finished quests, and show the quest hints |
 | `WorldSaveState.IntializeWorldData` | A new game gets the seed's map and settings |
 | `WorldSaveState.KilledEnemy` | Bestiary checks |
 | `BossRoom.Intialize`, `BossKilled` | Boss chests |
 | `Enemy.TryDrop`, `Enemy.Draw` | Drop rate and health bars |
 | `Player.AddExperience`, `AddGold`, `Update`, `GetAttemptedHorizontalSpeed`, `HasACC` | XP, gold, MP regeneration, speed and landing |
+| `Player.UpdateMovement` | Falling as fast as you move |
+| `Player.RareDropRoll`, `Item.MakeRare` | Gear quality |
 | `Potion.Use`, `StatusEffectManager.Add`, `AddBuff` | Potion time, stacking blessings |
 | `Player.AddHP`, `Item.Use`, `Savepoint`, `Fountain` and `Shrine.Activated` | Curse Trap: no healing, and what lifts it |
 | `MenuManager.ShowDied`, `Player.Kill` | Respawning in town, DeathLink |
@@ -80,6 +82,8 @@ Some details that are easy to get wrong:
   them. The mod corrects that in Archipelago games.
 - **Respawning** replaces the game over screen with the room change that the Warp Scroll uses. Bosses and the arena reset when you
   leave their room, as they do with the scroll. HP comes back only once the town loads, so nothing can hit you in between.
+- **Falling** uses the plain walking speed in the normal game, whatever bonuses you have, so a fast jump slowed down on the way
+  down. In Archipelago games it uses the speed you move at.
 - **The revealed map** is only drawn. Rooms are never marked as explored, so exploration percent and achievements are not affected.
 
 ## Check keys
@@ -95,6 +99,7 @@ The mod names each check with a key that is the same on every map. A finished ch
 | `boss:<flag>` | Boss or miniboss |
 | `rescue:<name>` | Rescued villager |
 | `arena:<1-4>` | Arena win |
+| `floor:birdhat` | The Bird Hat, which a room script drops in a dark room of the Mines |
 | `gift:shovel` | Duncan's gift |
 | `quest:<flag>` | Finished quest |
 | `bestiary:<class>` | Bestiary entry |
@@ -111,11 +116,13 @@ Settings are copied into the save when a new game starts, so a save keeps its ru
 | `apbosschests`, `aparenaoff`, `apquests` | Which groups are checks. `aparenaoff` counts the arena wins that are not |
 | `apbestiary`, `apspecial` | Kills needed for an entry, and whether the 13 rare enemies are checks |
 | `apxp`, `apgold`, `apdroprate`, `appotions`, `apspeed`, `apmpregen` | Multipliers in percent, and MP per minute |
+| `apgear` | Gear quality plus 1. 0 is a seed from before the option |
+| `apfloor` | The Bird Hat is a check |
 | `aprespawn`, `apmap`, `aptext`, `aplanding`, `aphealthbars` | Options that are on |
 
 ## Slot data
 
-`protocol` is raised when an older mod could not play a seed properly. The mod accepts 1 to 7 and refuses anything newer.
+`protocol` is raised when an older mod could not play a seed properly. The mod accepts 1 to 8 and refuses anything newer.
 
 | Protocol | Added |
 |---|---|
@@ -124,6 +131,7 @@ Settings are copied into the save when a new game starts, so a save keeps its ru
 | 5 | Fewer than four arena checks |
 | 6 | Quest checks |
 | 7 | Bestiary checks with the 13 rare enemies |
+| 8 | The Bird Hat check. Every seed from 1.1.0 on |
 
 The rest is `map_seed`, `drops` (enemy class to uncommon item and rate, rare item and rate) and one entry per option.
 Universal Tracker rebuilds the world from this, which is why it needs no yaml.
@@ -178,6 +186,8 @@ Rules on top of that:
   unlocks its entry at the start, and the mod sends that check at once.
 - **Drop rates** are classes from 1 (often) to 8 (rare). Drop Rate gives an enemy more tries when it dropped nothing: 250 percent is
   one more try, and half of the time another.
+- **Blue and yellow gear** comes from `RareDropRoll`, about 1 in 12 without Luck, and `MakeRare`, 1 in 5 of them yellow. "Often" rolls
+  three times. Gear from the multiworld is rolled when you receive it. Upgrades and other required items never are.
 - **Shuffled drops** are stored in the slot data and put into the game's own table, so the bestiary shows them.
 
 ## Quests
@@ -199,7 +209,8 @@ five unique ones are in the item pool instead.
 | Grant | `grant_platinum` | 3 Platinum Ingots | Secret Detector |
 | J.Q. | `minemanager_allrescued` | All 11 villagers in town | Lion Ring |
 
-With shuffled drops, at least one enemy that is on every map always drops Venison often, and one drops Platinum.
+With shuffled drops, at least one enemy that is on every map always drops Venison often, and one drops Platinum. After you talk to
+Kade or Grant, the mod shows up to three of these enemies and their areas.
 
 ## Items without a chest
 
@@ -213,12 +224,13 @@ With shuffled drops, at least one enemy that is on every map always drops Veniso
 
 | Range | Content |
 |---|---|
-| 312200001 to 312200111 | Items |
+| 312200001 to 312200112 | Items |
 | 312210001 to 312210112 | Checks that are always there |
 | 312210113 to 312210170 | Bestiary |
 | 312210171 to 312210175 | Boss chests |
 | 312210176 to 312210186 | Quests |
 | 312210187 to 312210199 | Bestiary, filler only |
+| 312210200 | Bird Hat Room, always there |
 
 New ones are only ever added at the end.
 
@@ -258,6 +270,7 @@ New ones are only ever added at the end.
 | Side Room Journal | Nothing |
 | Tunnel Journal | Nothing |
 | Lantern Pedestal | Shin Guards |
+| Bird Hat Room | Lantern |
 | Defeat Cave Troll | Nothing |
 | Defeat Wendigo | Nothing |
 | Rescue Basden | Nothing |

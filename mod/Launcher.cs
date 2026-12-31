@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("Chasm AP")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 // Same target as Chasm.exe, so the .NET runtime treats the game exactly as it normally does.
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.0")]
 
@@ -78,7 +78,7 @@ namespace ChasmAP
                 }
                 catch { }
             }
-            Write("Chasm AP 1.0.0 (build 26 Dec 2026 s), " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ", .NET " + Environment.Version);
+            Write("Chasm AP 1.1.0 (build 30 Dec 2026 b), " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ", .NET " + Environment.Version);
         }
 
         public static void Write(string s)

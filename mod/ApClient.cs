@@ -19,7 +19,7 @@ namespace ChasmAP
     class ApClient
     {
         public const string Game = "Chasm";
-        public const int Protocol = 7; // still plays seeds made with 1 to 6
+        public const int Protocol = 8; // still plays seeds made with 1 to 7
 
         readonly string host, slotName, password;
         readonly object gate = new object();
@@ -53,11 +53,13 @@ namespace ChasmAP
         public bool TownRespawn { get; private set; }
         public int SpeedPercent { get; private set; }
         public bool HealthBars { get; private set; }
+        public int GearQuality { get; private set; }
         public bool SkipIntro { get; private set; }
         public bool RevealMap { get; private set; }
         public bool InstantText { get; private set; }
         public bool NoHardLanding { get; private set; }
         public int MpRegen { get; private set; }     // per minute
+        public bool FloorItems { get; private set; }
         public bool BossChests { get; private set; }
         public bool Quests { get; private set; }
         public int ArenaChecks { get; private set; } // the first so many wins, 0 to 4
@@ -313,6 +315,7 @@ namespace ChasmAP
                 TownRespawn = Convert.ToBoolean(Get(data, "respawn_in_town") ?? false);
                 SpeedPercent = Int(Get(data, "speed_percent") ?? 100);
                 HealthBars = Convert.ToBoolean(Get(data, "enemy_health_bars") ?? false);
+                GearQuality = Int(Get(data, "gear_quality") ?? -1); // -1: a seed from before this option
                 SkipIntro = Convert.ToBoolean(Get(data, "skip_intro") ?? false);
                 RevealMap = Convert.ToBoolean(Get(data, "reveal_map") ?? false);
                 InstantText = Convert.ToBoolean(Get(data, "instant_text") ?? false);
@@ -321,6 +324,7 @@ namespace ChasmAP
                 BlessingSeconds = Int(Get(data, "blessing_seconds") ?? 120);
                 ArenaChecks = Math.Max(0, Math.Min(4, Int(Get(data, "arena_checks") ?? 4)));
                 Quests = Convert.ToBoolean(Get(data, "quest_checks") ?? false);
+                FloorItems = Int(proto) >= 8;
                 BossChests = Convert.ToBoolean(Get(data, "boss_chests") ?? false);
                 BestiaryKills = Int(Get(data, "bestiary_kills") ?? 0);
                 var dr = Get(data, "drops") as Dictionary<string, object>;

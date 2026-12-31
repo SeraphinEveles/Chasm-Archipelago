@@ -82,6 +82,27 @@ class EnemyDrops(Choice):
     default = 0
 
 
+class GearQuality(Choice):
+    """
+    How often weapons, armor and accessories come with bonus stats. Blue gear has 1 or 2 bonuses, yellow gear has 2 or 3
+    stronger ones, and both get better with your level. This counts for enemy drops, chests and gear from the multiworld.
+
+    **Normal:** as in the normal game, about 1 in 12 without Luck and more with it. 1 in 5 of those is yellow.
+
+    **Often:** about three times as likely.
+
+    **Always:** all gear is blue or yellow.
+
+    **Always Yellow:** all gear is yellow.
+    """
+    display_name = "Gear Quality"
+    option_normal = 0
+    option_often = 1
+    option_always = 2
+    option_always_yellow = 3
+    default = 0
+
+
 class XPMultiplier(Range):
     """
     How much experience defeated enemies give, in percent. 100 is normal, 200 is double. The game's own bonuses, such as
@@ -250,6 +271,7 @@ class ChasmOptions(PerGameCommonOptions):
     bestiary_kills: BestiaryKills
     enemy_drops: EnemyDrops
     drop_rate: DropRate
+    gear_quality: GearQuality
     xp_multiplier: XPMultiplier
     gold_multiplier: GoldMultiplier
     mp_regen: MPRegen
@@ -269,7 +291,7 @@ class ChasmOptions(PerGameCommonOptions):
 
 option_groups = [
     OptionGroup("Checks", [BossChests, ArenaChecks, QuestChecks, BestiaryChecks, BestiaryKills]),
-    OptionGroup("Enemies and Rewards", [EnemyDrops, DropRate, XPMultiplier, GoldMultiplier]),
+    OptionGroup("Enemies and Rewards", [EnemyDrops, DropRate, GearQuality, XPMultiplier, GoldMultiplier]),
     OptionGroup("Magic, Potions and Blessings", [MPRegen, PotionDuration, BlessingDuration]),
     OptionGroup("Quality of Life", [RespawnInTown, MovementSpeed, EnemyHealthBars, SkipIntro, RevealMap, InstantText, NoHardLanding]),
     OptionGroup("Traps and Death Link", [TrapPercentage, TrapTypes, DeathLink]),

@@ -113,6 +113,7 @@ ITEMS = {
     "Hunting Sword": (312200109, "U", 0),
     "Secret Detector": (312200110, "U", 0),
     "Magic Charm": (312200111, "U", 0),
+    "Bird Hat": (312200112, "U", 0),
 }
 
 # name: (location id, area, any one of these item sets is enough)
@@ -603,3 +604,9 @@ BESTIARY_SPECIAL = {
     "Temple: Ladori Priest Bestiary Entry": (312210198, "Temple", [["Climbing Gear", "Winged Boots", "Lantern", "Ulak Pendant"]], "Priest"),
     "Magma: Fire Crawler Bestiary Entry": (312210199, "Magma", [["Climbing Gear", "Winged Boots", "Lantern", "Shadow Gem"]], "MagmaWalker"),
 }
+
+# Items lying on the floor, since protocol 8. name: (location id, area, item sets)
+FLOOR = {
+    "Mines: Bird Hat Room": (312210200, "Mines", [["Lantern"]]),
+}
+FLOOR_ITEMS = ["Bird Hat"]

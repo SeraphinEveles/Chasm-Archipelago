@@ -1,0 +1,17 @@
+Chasm - Archipelago world
+Changelog for 1.1.x
+
+1.1.0
+Update the apworld and the mod together: new seeds need the new mod. Seeds made with 1.0.0 still work with it.
+
+New
+- Bird Hat check: the hat in the dark room of the Mines is now a check, and the Bird Hat is in the item pool. That makes 113
+  checks that are always there. It needs the Lantern.
+- Gear Quality option: how often gear is blue or yellow, with bonus stats. Normal, often, always or always yellow. Gear from the
+  multiworld can now be blue or yellow too.
+- Quest hints: with Quest Checks on, talking to Kade or Grant shows which enemies drop what they want, and where.
+- Item tracker: added the Bird Hat.
+
+Fixed
+- With extra movement speed, a jump slowed down on the way down. You now fall as fast as you move. This includes the Speed Potion.
+- With Full Chaos drops and Quest Checks, about 1 seed in 700 had no enemy that often drops Venison.

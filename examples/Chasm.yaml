@@ -34,7 +34,7 @@ game: Chasm
 requires:
   version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Chasm: 1.0.0 # Version of the world required for this yaml to work as expected.
+    Chasm: 1.1.0 # Version of the world required for this yaml to work as expected.
 
 Chasm:
   ################
@@ -155,6 +155,22 @@ Chasm:
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values
     random-range-100-1000: 0 # random value between 100 and 1000
+
+  gear_quality:
+    # How often weapons, armor and accessories come with bonus stats. Blue gear has 1 or 2 bonuses, yellow gear has 2 or 3
+    # stronger ones, and both get better with your level. This counts for enemy drops, chests and gear from the multiworld.
+    # 
+    # **Normal:** as in the normal game, about 1 in 12 without Luck and more with it. 1 in 5 of those is yellow.
+    # 
+    # **Often:** about three times as likely.
+    # 
+    # **Always:** all gear is blue or yellow.
+    # 
+    # **Always Yellow:** all gear is yellow.
+    normal: 50
+    often: 0
+    always: 0
+    always_yellow: 0
 
   xp_multiplier:
     # How much experience defeated enemies give, in percent. 100 is normal, 200 is double. The game's own bonuses, such as
@@ -306,7 +322,7 @@ Chasm:
     # **Warp Trap:** sends you back to town.
     # 
     # **Curse Trap:** you can't heal for a minute. A campfire, fountain, healing shrine or Antidote lifts it.
-    ['Web Trap', 'Warp Trap', 'Curse Trap', 'Weakness Trap', 'Poison Trap']
+    ['Warp Trap', 'Web Trap', 'Poison Trap', 'Curse Trap', 'Weakness Trap']
 
   death_link:
     # When you die, everyone who enabled death link dies. Of course, the reverse is true too.

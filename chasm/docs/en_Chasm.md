@@ -5,7 +5,7 @@ Eleven villagers, movement upgrades, the Lantern, Shovel, Black Feather, Ulak Pe
 recipes, quest items and HP/MP boosts from chests.
 
 ## What are the checks?
-112 of them: chests, gem chests, journals, upgrade pedestals, bosses and minibosses, rescued townsfolk, the four arena
+113 of them: chests, gem chests, journals, upgrade pedestals, the Bird Hat in the Mines, bosses and minibosses, rescued townsfolk, the four arena
 wins and Duncan's gift after you rescue him.
 
 The Bestiary Checks option adds 71 more, one for each regular enemy. Defeat enough of an enemy to unlock its bestiary entry,
@@ -16,6 +16,8 @@ Arena Checks sets how many of the four arena wins count, from 0 to 4. Logic expe
 Temple, and the last two once you can reach Magma.
 
 The Quest Checks option adds 11, one for finishing each villager's quest, and puts the unique rewards in the item pool.
+
+Kade and Grant ask for items that only enemies drop. Talk to them and the game shows which enemies to hunt, and where.
 
 The Boss Chests option, on by default, adds 5 more. Wendigo, Bone Worm, Titan, King Trell and Shaman then always leave the
 chest they normally only leave after a fight without damage, and what was in those chests joins the item pool.
@@ -59,6 +61,7 @@ player's item, and for your own villagers, blessings and traps.
 ## What else can I change?
 - **XP Multiplier:** 50% to 500%.
 - **Drop Rate:** enemies drop items more often, up to 1000%.
+- **Gear Quality:** how often gear is blue or yellow, with bonus stats. Gear from the multiworld counts too.
 - **Gold Multiplier:** 50% to 500% of the gold you pick up.
 - **Potion Duration:** Strength, Time, Sight and Speed Potions last longer, up to 1000%.
 - **Movement Speed:** up to 200%.

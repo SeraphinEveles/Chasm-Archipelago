@@ -11,7 +11,7 @@ namespace ChasmAP
     // Everything Archipelago does inside the game. Runs on the game's own thread.
     static class ApGame
     {
-        const string GameKey = "apgame", ItemsKey = "apitems", VillagerKey = "apvillagers", XpKey = "apxp", BestiaryKey = "apbestiary", BossChestKey = "apbosschests", RegenKey = "apmpregen", ArenaKey = "aparenaoff", QuestKey = "apquests", DropKey = "apdroprate", GoldKey = "apgold", PotionKey = "appotions", MapKey = "apmap", TextKey = "aptext", LandingKey = "aplanding", RespawnKey = "aprespawn", SpeedKey = "apspeed", SpecialKey = "apspecial", BarsKey = "aphealthbars"; // written into the save
+        const string GameKey = "apgame", ItemsKey = "apitems", VillagerKey = "apvillagers", XpKey = "apxp", BestiaryKey = "apbestiary", BossChestKey = "apbosschests", RegenKey = "apmpregen", ArenaKey = "aparenaoff", QuestKey = "apquests", DropKey = "apdroprate", GoldKey = "apgold", PotionKey = "appotions", MapKey = "apmap", TextKey = "aptext", LandingKey = "aplanding", RespawnKey = "aprespawn", SpeedKey = "apspeed", SpecialKey = "apspecial", BarsKey = "aphealthbars", GearKey = "apgear", FloorKey = "apfloor"; // written into the save
         public static ApClient Client;
 
         // Items that must stay with the player, because checks depend on them.
@@ -22,7 +22,7 @@ namespace ChasmAP
         // The save was started for a multiworld. Its rewards stay withheld even while disconnected.
         public static bool IsApSave(WorldSaveState s) { return s != null && s.Mode == GameMode.Normal && Read(s, GameKey) != 0; }
         static bool Matches(WorldSaveState s) { return Client != null && Client.Generation > 0 && IsApSave(s) && Read(s, GameKey) == Client.GameHash; }
-        public static bool Withhold(string key) { var s = GlobalShare.WorldSaveState; return IsApSave(s) && ApTables.LocationIds.ContainsKey(key) && !SpecialOff(s, key) && (BossChestsOn(s) || !IsBossChest(key)) && !ArenaOff(s, key) && (Read(s, QuestKey) != 0 || !key.StartsWith("quest:")); }
+        public static bool Withhold(string key) { var s = GlobalShare.WorldSaveState; return IsApSave(s) && ApTables.LocationIds.ContainsKey(key) && !SpecialOff(s, key) && (Read(s, FloorKey) != 0 || !key.StartsWith("floor:")) && (BossChestsOn(s) || !IsBossChest(key)) && !ArenaOff(s, key) && (Read(s, QuestKey) != 0 || !key.StartsWith("quest:")); }
         // Older seeds don't have checks for the rare enemies.
         static bool SpecialOff(WorldSaveState s, string key) { return ApTables.Special.Contains(key) && Read(s, SpecialKey) == 0; }
         static bool ArenaOff(WorldSaveState s, string key) { return key.StartsWith("arena:") && key[6] - '0' > 4 - Read(s, ArenaKey); }
@@ -49,11 +49,13 @@ namespace ChasmAP
             if (Client.NoHardLanding) s.Variables[LandingKey] = 1;
             if (Client.TownRespawn) s.Variables[RespawnKey] = 1;
             if (Client.SpeedPercent > 100) s.Variables[SpeedKey] = Client.SpeedPercent;
+            if (Client.GearQuality >= 0) s.Variables[GearKey] = Client.GearQuality + 1;
             if (Client.HealthBars) s.Variables[BarsKey] = 1;
             if (Client.SkipIntro) s.SkipIntro = true; // the game's own setting. The map does not depend on it.
             if (Client.MpRegen > 0) s.Variables[RegenKey] = Client.MpRegen;
             if (Client.ArenaChecks < 4) s.Variables[ArenaKey] = 4 - Client.ArenaChecks; // how many wins are not checks
             if (Client.Quests) s.Variables[QuestKey] = 1;
+            if (Client.FloorItems) s.Variables[FloorKey] = 1;
             if (Client.BossChests) s.Variables[BossChestKey] = 1;
             if (Client.BestiaryKills > 0)
             {
@@ -127,7 +129,7 @@ namespace ChasmAP
         // What an upgrade lying on a pedestal should look like. null = as always
         public static Item OnPedestal(Item item)
         {
-            string key = "upgrade:" + item.ID;
+            string key = item.ID.StartsWith("head_birdhat") ? "floor:birdhat" : "upgrade:" + item.ID;
             if (Client == null || !Withhold(key) || !Matches(GlobalShare.WorldSaveState)) return null;
             var sc = Client.Scout(ApTables.LocationIds[key]);
             return sc == null ? null : Picture(sc);
@@ -250,6 +252,14 @@ namespace ChasmAP
             return percent <= 100 || p.IsPushingObject || GlobalShare.World.IsEnding ? speed : speed * percent / 100f;
         }
 
+        // The game falls at plain walking speed and ignores every speed bonus, so a fast jump slowed down halfway.
+        public static float FallSpeed(Player p, float speed)
+        {
+            if (speed == 0f || !IsApSave(GlobalShare.WorldSaveState) || GlobalShare.World.IsEnding || p.EnableEndingSlowdown) return speed;
+            float wanted = p.GetAttemptedHorizontalSpeed(); // the speed on the way up, with all bonuses
+            return p.LastMovement == MovementState.Walking ? wanted * 0.65f : wanted; // walking off a ledge is slower, as always
+        }
+
         // ---- dying: back to town instead of the game over screen
         static bool waking;
         static readonly FieldInfo BossStep = typeof(BossRoom).GetField("step", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -310,6 +320,44 @@ namespace ChasmAP
             int percent = Setting(DropKey);
             if (percent <= 100) return 0;
             return percent / 100 - 1 + (Luck.Next(100) < percent % 100 ? 1 : 0);
+        }
+
+        // ---- Kade and Grant want items that only enemies drop. After talking to them, say which enemies.
+        public static void QuestHint(NPC npc)
+        {
+            var s = GlobalShare.WorldSaveState;
+            string id = npc == null ? null : npc.NPCId, item, flag; int need;
+            if (id == "Kade") { item = "food_venison"; flag = "hunter_meat"; need = 4; }
+            else if (id == "Grant") { item = "ing_Platinum"; flag = "grant_platinum"; need = 3; }
+            else return;
+            if (!IsApSave(s) || Read(s, QuestKey) == 0 || Read(s, flag) != 0) return;
+            var en = GlobalShare.LocalPlayer.GetItemEnumerator(); int have = 0;
+            while (en.MoveNext()) if (en.Current != null && en.Current.ID == item) have += en.Current.Count;
+            if (have >= need) return;
+            // The same cut as the logic: only drops common enough to go hunting for.
+            var from = new List<KeyValuePair<int, string>>();
+            foreach (var k in Database.EnemySpawnInfo)
+            {
+                string name; var d = k.Value;
+                if (!ApTables.FarmedEnemies.TryGetValue(k.Key.Name, out name)) continue;
+                int rate = Math.Min(d.UncommonDrop == item && d.UncommonDropRate > 0 ? d.UncommonDropRate : 99, d.RareDrop == item && d.RareDropRate > 0 ? d.RareDropRate : 99);
+                if (rate <= 2) from.Add(new KeyValuePair<int, string>(rate, name));
+            }
+            if (from.Count == 0) return;
+            var show = from.OrderBy(k => k.Key).ThenBy(k => k.Value).Take(3).Select(k => k.Value).ToList();
+            string what = Database.GetItem(item).Name;
+            Log.Write("Quest hint: " + what + " from " + string.Join(", ", show));
+            foreach (var name in show) Session.Say(what + " drops from: " + name, false);
+        }
+
+        // ---- blue and yellow gear. 0 = older seed, 1 = normal, 2 = often, 3 = always, 4 = always yellow
+        public static int GearQuality { get { return Setting(GearKey); } }
+        // Gear from the multiworld gets the same roll as gear from a chest.
+        static readonly System.Reflection.MethodInfo AddRolled = HarmonyLib.AccessTools.Method(typeof(Player), "AddItem", new[] { typeof(Item) });
+        static void RollQuality(Item item)
+        {
+            if (GearQuality == 0 || Required.Contains(item.ID) || !GlobalShare.LocalPlayer.RareDropRoll()) return;
+            item.MakeRare(Luck.Next(5) == 0 ? ItemRarity.Legendary : ItemRarity.Unique, GlobalShare.LocalPlayer.Stats.Level);
         }
 
         static bool IsTimed(Potion p) { return p != null && p.Duration > 0 && (p.PotionType == PotionType.Fury || p.PotionType == PotionType.Shield || p.PotionType == PotionType.SlowTime || p.PotionType == PotionType.Sight || p.PotionType == PotionType.Speed); }
@@ -599,8 +647,9 @@ namespace ChasmAP
             else
             {
                 if (Required.Contains(id)) item.IsUndroppable = true;
-                p.AddItem(id, 1);
-                Session.Say("Got " + item.Name + from);
+                RollQuality(item);
+                AddRolled.Invoke(p, new object[] { item });
+                Session.Say("Got " + (item.Rarity == ItemRarity.Legendary ? "yellow " : item.Rarity == ItemRarity.Unique ? "blue " : "") + item.Name + from);
                 if (id == "accessory_ulakpendant") Session.Say("Wear the pendant to open the Temple gate");
             }
             if (item.Type != ItemType.PowerUp) SoundHelper.Play(SoundHelper.SoundEffectType.PickupItem);
